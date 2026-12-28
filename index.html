@@ -369,19 +369,24 @@ function editPost(post) {
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-// Delete post
+// Move post to Trash
 async function deletePost(id) {
-  if (!confirm('Permanently delete this post?')) return;
+  if (!confirm('Move this post to Trash?')) return;
 
   const {error} = await db
     .from('site_posts')
-    .delete()
+    .update({deleted_at: new Date().toISOString()})
     .eq('id', id);
 
   if (error) {
     alert(error.message);
     return;
   }
+
+  alert('Post moved to Trash.');
+  await loadAdminPosts();
+  await loadPublicPosts();
+}
 
   alert('Post deleted.');
   await loadAdminPosts();
