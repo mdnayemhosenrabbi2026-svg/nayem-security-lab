@@ -1,142 +1,420 @@
-
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NAYEM SECURITY LAB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
-header{padding:24px 15px;text-align:center;background:#111d30;border-bottom:1px solid #26364d}
-h1{color:#36d69a}
-main{max-width:800px;margin:35px auto;padding:18px}
-.card{background:#15243a;border:1px solid #26364d;border-radius:14px;padding:25px;margin-bottom:20px}
-.green{color:#36d69a}
-button{background:#16a879;color:white;border:0;border-radius:8px;padding:13px 20px;font-size:16px;cursor:pointer}
-input{width:100%;padding:13px;margin:8px 0 15px;border-radius:7px;border:1px solid #52647d;background:#0b1220;color:white}
-.hidden{display:none}
-footer{text-align:center;color:#8493a8;padding:25px}
+body{margin:0;background:#0b1120;color:#e5e7eb;font-family:Arial,sans-serif}
+header{background:#111c30;padding:22px;text-align:center;border-bottom:1px solid #26344d}
+header h1{color:#38bdf8;margin:0}
+header p{color:#94a3b8}
+main{max-width:1050px;margin:auto;padding:20px}
+.card{background:#142137;border:1px solid #263a55;border-radius:12px;padding:20px;margin:16px 0}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;background:#0b1628;color:white;border:1px solid #354967;border-radius:7px}
+textarea{min-height:150px;resize:vertical}
+button{padding:11px 16px;border:0;border-radius:7px;background:#0284c7;color:white;font-weight:bold;cursor:pointer;margin:5px 3px}
+button:hover{opacity:.85}
+.danger{background:#dc2626}
+.secondary{background:#475569}
+.success{background:#15803d}
+.hidden{display:none!important}
+.muted{color:#94a3b8}
+.post{background:#0e1a2d;border:1px solid #30425c;border-radius:9px;padding:16px;margin:12px 0}
+.post h3{color:#38bdf8;margin-top:0}
+.tag{font-size:12px;color:#86efac}
+#message{padding:12px;color:#fbbf24}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#0e1a2d;padding:16px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#38bdf8}
+footer{text-align:center;color:#64748b;padding:30px}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🛡️ NAYEM SECURITY LAB</h1>
-<p>Learn • Practice • Protect</p>
+<h1>NAYEM SECURITY LAB</h1>
+<p>Learn • Explore • Stay Secure</p>
 </header>
 
 <main>
-<section class="card">
-<h2 class="green">Welcome to Nayem Security Lab</h2>
-<p>My Personal Cyber Security Learning Platform.</p>
-<p>Learn web security, technology and digital protection.</p>
+
+<section id="publicArea">
+<div class="card">
+<h2>Welcome to Nayem Security Lab</h2>
+<p class="muted">Explore educational articles and learn about digital security.</p>
+</div>
+<h2>Latest Articles</h2>
+<div id="publicPosts">Loading posts...</div>
 </section>
 
-<section class="card">
-<h2 class="green">Security Learning</h2>
-<p>Explore web development and cybersecurity basics.</p>
-</section>
-
-<section class="card">
-<h2 class="green">Admin Login</h2>
-<p>Authorized administrators only.</p>
-
-<label>Email Address</label>
-<input type="email" id="email" placeholder="Admin email">
-
-<label>Password</label>
-<input type="password" id="password" placeholder="Password">
-
+<section class="card" id="loginArea">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
 <button id="loginBtn">Login</button>
-<p id="message"></p>
+<p id="loginMessage"></p>
 </section>
 
-<section class="card hidden" id="adminPanel">
-<h2 class="green">Admin Dashboard</h2>
-<p>Admin authentication successful.</p>
-<button id="logoutBtn">Logout</button>
+<section id="adminArea" class="hidden">
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Welcome to your Control Panel.</p>
+<div class="stats">
+<div class="stat"><strong id="totalPosts">0</strong>Total Posts</div>
+<div class="stat"><strong id="publishedPosts">0</strong>Published</div>
+<div class="stat"><strong id="draftPosts">0</strong>Drafts</div>
+</div>
+<button id="logoutBtn" class="danger">Logout</button>
+</div>
+
+<div class="card">
+<h2 id="formTitle">Create New Post</h2>
+<input type="hidden" id="postId">
+
+<label>Post Title</label>
+<input id="postTitle" placeholder="Enter post title">
+
+<label>Post URL Slug</label>
+<input id="postSlug" placeholder="example-post">
+
+<label>Category</label>
+<select id="postCategory">
+<option>Cybersecurity</option>
+<option>Technology</option>
+<option>HTML & CSS</option>
+<option>JavaScript</option>
+<option>Online Safety</option>
+<option>General</option>
+</select>
+
+<label>Short Description</label>
+<textarea id="postExcerpt" placeholder="Write a short description"></textarea>
+
+<label>Full Article</label>
+<textarea id="postContent" placeholder="Write your article here"></textarea>
+
+<label>Publication Status</label>
+<select id="postStatus">
+<option value="false">Save as Draft</option>
+<option value="true">Publish</option>
+</select>
+
+<button id="saveBtn">Save Post</button>
+<button id="cancelEditBtn" class="secondary hidden">Cancel Edit</button>
+<p id="formMessage"></p>
+</div>
+
+<div class="card">
+<h2>Manage Posts</h2>
+<div id="adminPosts">Loading...</div>
+</div>
 </section>
+
 </main>
 
 <footer>
 <p>© 2026 NAYEM SECURITY LAB</p>
-<p>Built for Learning and Protection</p>
 </footer>
 
-<script type="module">
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
+<script>
 const SUPABASE_URL = 'https://pfyxzxnelruhgbkfrhgl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TzKOZmp-66bUfFjHmKofAQ_ztpzSMrX';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-const email = document.getElementById('email');
-const password = document.getElementById('password');
-const message = document.getElementById('message');
-const panel = document.getElementById('adminPanel');
-const loginBtn = document.getElementById('loginBtn');
+const $ = id => document.getElementById(id);
 
-async function checkAdmin(){
-  const {data:{user},error:userError} =
-    await supabase.auth.getUser();
-
-  if(userError || !user){
-    panel.classList.add('hidden');
-    return false;
-  }
-
-  const {data,error} = await supabase
-    .from('admin_users')
-    .select('user_id')
-    .eq('user_id',user.id)
-    .maybeSingle();
-
-  if(error || !data){
-    panel.classList.add('hidden');
-    return false;
-  }
-
-  panel.classList.remove('hidden');
-  return true;
+function message(id, text) {
+  $(id).textContent = text;
 }
 
-loginBtn.addEventListener('click',async()=>{
-  message.textContent='Checking login...';
-  loginBtn.disabled=true;
+function makeSlug(text) {
+  return text.toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
-  try{
-    const {error} = await supabase.auth.signInWithPassword({
-      email:email.value.trim(),
-      password:password.value
-    });
+function element(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
 
-    if(error){
-      message.textContent=error.message;
-      return;
-    }
+// Show public articles
+async function loadPublicPosts() {
+  const box = $('publicPosts');
+  box.replaceChildren(element('p', 'muted', 'Loading posts...'));
 
-    const isAdmin=await checkAdmin();
+  const {data, error} = await db
+    .from('site_posts')
+    .select('id,title,excerpt,content,category,created_at')
+    .eq('published', true)
+    .order('created_at', {ascending:false});
 
-    message.textContent=isAdmin
-      ? 'Admin login successful.'
-      : 'This account is not an administrator.';
-  }catch(error){
-    message.textContent='Connection error. Please try again.';
-  }finally{
-    loginBtn.disabled=false;
+  if (error) {
+    box.replaceChildren(element('p', '', 'Unable to load articles.'));
+    return;
+  }
+
+  box.replaceChildren();
+
+  if (!data.length) {
+    box.append(element('p', 'muted', 'No published articles yet.'));
+    return;
+  }
+
+  data.forEach(post => {
+    const card = element('article', 'post');
+    card.append(element('h3', '', post.title));
+    card.append(element('p', 'tag', post.category || 'General'));
+    card.append(element('p', 'muted', post.excerpt || ''));
+    card.append(element('p', '', post.content));
+    box.append(card);
+  });
+}
+
+// Check admin access
+async function checkAdmin() {
+  const {data: userData} = await db.auth.getUser();
+  const user = userData?.user;
+
+  if (!user) {
+    showLoggedOut();
+    return;
+  }
+
+  const {data, error} = await db
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    message('loginMessage', 'This account is not an administrator.');
+    await db.auth.signOut();
+    showLoggedOut();
+    return;
+  }
+
+  $('loginArea').classList.add('hidden');
+  $('adminArea').classList.remove('hidden');
+  await loadAdminPosts();
+}
+
+function showLoggedOut() {
+  $('loginArea').classList.remove('hidden');
+  $('adminArea').classList.add('hidden');
+}
+
+// Login
+$('loginBtn').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  if (!email || !password) {
+    message('loginMessage', 'Enter your email and password.');
+    return;
+  }
+
+  message('loginMessage', 'Logging in...');
+
+  const {error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message('loginMessage', error.message);
+    return;
+  }
+
+  message('loginMessage', 'Login successful.');
+  await checkAdmin();
+});
+
+// Logout
+$('logoutBtn').addEventListener('click', async () => {
+  await db.auth.signOut();
+  showLoggedOut();
+  message('loginMessage', 'You have logged out.');
+  await loadPublicPosts();
+});
+
+// Load admin posts
+async function loadAdminPosts() {
+  const box = $('adminPosts');
+  box.replaceChildren(element('p', 'muted', 'Loading...'));
+
+  const {data, error} = await db
+    .from('site_posts')
+    .select('*')
+    .order('created_at', {ascending:false});
+
+  if (error) {
+    box.replaceChildren(element('p', '', error.message));
+    return;
+  }
+
+  const posts = data || [];
+  $('totalPosts').textContent = posts.length;
+  $('publishedPosts').textContent =
+    posts.filter(p => p.published).length;
+  $('draftPosts').textContent =
+    posts.filter(p => !p.published).length;
+
+  box.replaceChildren();
+
+  if (!posts.length) {
+    box.append(element('p', 'muted', 'No posts created yet.'));
+    return;
+  }
+
+  posts.forEach(post => {
+    const card = element('div', 'post');
+    card.append(element('h3', '', post.title));
+    card.append(element('p', 'tag',
+      post.published ? 'Published' : 'Draft'
+    ));
+    card.append(element('p', 'muted',
+      post.category || 'General'
+    ));
+
+    const edit = element('button', '', 'Edit');
+    edit.addEventListener('click', () => editPost(post));
+
+    const del = element('button', 'danger', 'Delete');
+    del.addEventListener('click', () => deletePost(post.id));
+
+    card.append(edit, del);
+    box.append(card);
+  });
+}
+
+// Create or update post
+$('saveBtn').addEventListener('click', savePost);
+
+async function savePost() {
+  const id = $('postId').value;
+  const title = $('postTitle').value.trim();
+  const slug = $('postSlug').value.trim() || makeSlug(title);
+  const excerpt = $('postExcerpt').value.trim();
+  const content = $('postContent').value.trim();
+  const category = $('postCategory').value;
+  const published = $('postStatus').value === 'true';
+
+  if (!title || !content || !slug) {
+    message('formMessage', 'Title, slug and article are required.');
+    return;
+  }
+
+  const post = {
+    title,
+    slug,
+    excerpt,
+    content,
+    category,
+    published,
+    updated_at: new Date().toISOString()
+  };
+
+  message('formMessage', 'Saving...');
+
+  let result;
+
+  if (id) {
+    result = await db
+      .from('site_posts')
+      .update(post)
+      .eq('id', id);
+  } else {
+    result = await db
+      .from('site_posts')
+      .insert(post);
+  }
+
+  if (result.error) {
+    message('formMessage', result.error.message);
+    return;
+  }
+
+  message('formMessage', 'Post saved successfully!');
+  resetForm();
+  await loadAdminPosts();
+  await loadPublicPosts();
+}
+
+// Edit post
+function editPost(post) {
+  $('postId').value = post.id;
+  $('postTitle').value = post.title;
+  $('postSlug').value = post.slug;
+  $('postExcerpt').value = post.excerpt || '';
+  $('postContent').value = post.content;
+  $('postCategory').value = post.category || 'General';
+  $('postStatus').value = String(post.published);
+
+  $('formTitle').textContent = 'Edit Post';
+  $('saveBtn').textContent = 'Update Post';
+  $('cancelEditBtn').classList.remove('hidden');
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Delete post
+async function deletePost(id) {
+  if (!confirm('Permanently delete this post?')) return;
+
+  const {error} = await db
+    .from('site_posts')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert('Post deleted.');
+  await loadAdminPosts();
+  await loadPublicPosts();
+}
+
+// Reset form
+function resetForm() {
+  $('postId').value = '';
+  $('postTitle').value = '';
+  $('postSlug').value = '';
+  $('postExcerpt').value = '';
+  $('postContent').value = '';
+  $('postCategory').value = 'Cybersecurity';
+  $('postStatus').value = 'false';
+  $('formTitle').textContent = 'Create New Post';
+  $('saveBtn').textContent = 'Save Post';
+  $('cancelEditBtn').classList.add('hidden');
+}
+
+$('cancelEditBtn').addEventListener('click', resetForm);
+
+// Automatically suggest slug
+$('postTitle').addEventListener('input', () => {
+  if (!$('postId').value) {
+    $('postSlug').value = makeSlug($('postTitle').value);
   }
 });
 
-document.getElementById('logoutBtn').addEventListener('click',async()=>{
-  await supabase.auth.signOut();
-  panel.classList.add('hidden');
-  message.textContent='Logged out.';
-});
-
+// Initial loading
+loadPublicPosts();
 checkAdmin();
+
 </script>
 </body>
 </html>
