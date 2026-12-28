@@ -257,6 +257,7 @@ async function loadAdminPosts() {
   const {data, error} = await db
     .from('site_posts')
     .select('*')
+    .is('deleted_at', null)
     .order('created_at', {ascending:false});
 
   if (error) {
