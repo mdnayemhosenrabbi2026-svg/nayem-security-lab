@@ -112,6 +112,11 @@ footer{text-align:center;color:#64748b;padding:30px}
 <h2>Manage Posts</h2>
 <div id="adminPosts">Loading...</div>
 </div>
+  <div class="card">
+<h2>Trash Bin</h2>
+<p class="muted">Deleted posts appear here.</p>
+<div id="trashPosts">Loading Trash...</div>
+  </div>
 </section>
 
 </main>
@@ -206,8 +211,9 @@ async function checkAdmin() {
   }
 
   $('loginArea').classList.add('hidden');
-  $('adminArea').classList.remove('hidden');
-  await loadAdminPosts();
+$('adminArea').classList.remove('hidden');
+await loadAdminPosts();
+await loadTrashPosts();
 }
 
 function showLoggedOut() {
@@ -299,7 +305,60 @@ async function loadAdminPosts() {
     box.append(card);
   });
 }
+// Load deleted posts from Trash
+async function loadTrashPosts() {
+  const box = $('trashPosts');
+  box.replaceChildren(element('p', 'muted', 'Loading Trash...'));
 
+  const {data, error} = await db
+    .from('site_posts')
+    .select('*')
+    .not('deleted_at', 'is', null)
+    .order('deleted_at', {ascending:false});
+
+  if (error) {
+    box.replaceChildren(element('p', '', error.message));
+    return;
+  }
+
+  box.replaceChildren();
+
+  if (!data || data.length === 0) {
+    box.append(element('p', 'muted', 'Trash is empty.'));
+    return;
+  }
+
+  data.forEach(post => {
+    const card = element('div', 'post');
+    card.append(element('h3', '', post.title));
+
+    const restore = element('button', 'success', 'Restore');
+    restore.addEventListener('click', () => restorePost(post.id));
+
+    card.append(restore);
+    box.append(card);
+  });
+}
+
+// Restore deleted post
+async function restorePost(id) {
+  if (!confirm('Restore this post?')) return;
+
+  const {error} = await db
+    .from('site_posts')
+    .update({deleted_at: null})
+    .eq('id', id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert('Post restored successfully!');
+  await loadTrashPosts();
+  await loadAdminPosts();
+  await loadPublicPosts();
+}
 // Create or update post
 $('saveBtn').addEventListener('click', savePost);
 
