@@ -1,59 +1,22 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nayem Security Lab</title>
+<title>NAYEM SECURITY LAB</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#0b1220;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px;
- background:#111d30;
- text-align:center;
- border-bottom:1px solid #26364d;
-}
-header h1{color:#36d69a}
-main{
- max-width:850px;
- margin:35px auto;
- padding:18px;
-}
-.hero{
- background:#15243a;
- border:1px solid #26364d;
- border-radius:15px;
- padding:35px 20px;
- text-align:center;
-}
-.hero h2{font-size:30px}
+body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
+header{padding:24px 15px;text-align:center;background:#111d30;border-bottom:1px solid #26364d}
+h1{color:#36d69a}
+main{max-width:800px;margin:35px auto;padding:18px}
+.card{background:#15243a;border:1px solid #26364d;border-radius:14px;padding:25px;margin-bottom:20px}
 .green{color:#36d69a}
-.card{
- background:#15243a;
- border:1px solid #26364d;
- border-radius:12px;
- padding:22px;
- margin-top:20px;
-}
-button{
- background:#16a879;
- border:0;
- padding:13px 20px;
- color:white;
- border-radius:8px;
- font-size:16px;
-}
-footer{
- text-align:center;
- color:#8493a8;
- padding:30px;
-}
+button{background:#16a879;color:white;border:0;border-radius:8px;padding:13px 20px;font-size:16px;cursor:pointer}
+input{width:100%;padding:13px;margin:8px 0 15px;border-radius:7px;border:1px solid #52647d;background:#0b1220;color:white}
+.hidden{display:none}
+footer{text-align:center;color:#8493a8;padding:25px}
 </style>
 </head>
 <body>
@@ -64,33 +27,116 @@ footer{
 </header>
 
 <main>
-<section class="hero">
-<h2>Welcome to <span class="green">Nayem Security Lab</span></h2>
-<p>My Personal Cyber Security Learning Platform</p>
-<p>Explore Web Security, Technology and Digital Protection.</p>
-</section>
-
 <section class="card">
-<h2 class="green">About This Website</h2>
-<p>This website is a personal cybersecurity learning laboratory.</p>
-<p>Learn about website security and safe online practices.</p>
+<h2 class="green">Welcome to Nayem Security Lab</h2>
+<p>My Personal Cyber Security Learning Platform.</p>
+<p>Learn web security, technology and digital protection.</p>
 </section>
 
 <section class="card">
 <h2 class="green">Security Learning</h2>
-<p>Explore the basics of web development and cybersecurity.</p>
+<p>Explore web development and cybersecurity basics.</p>
 </section>
 
 <section class="card">
-<h2 class="green">Admin Area</h2>
-<p>Authorized administration area.</p>
+<h2 class="green">Admin Login</h2>
+<p>Authorized administrators only.</p>
+
+<label>Email Address</label>
+<input type="email" id="email" placeholder="Admin email">
+
+<label>Password</label>
+<input type="password" id="password" placeholder="Password">
+
+<button id="loginBtn">Login</button>
+<p id="message"></p>
+</section>
+
+<section class="card hidden" id="adminPanel">
+<h2 class="green">Admin Dashboard</h2>
+<p>Admin authentication successful.</p>
+<button id="logoutBtn">Logout</button>
 </section>
 </main>
 
 <footer>
-<p>© 2026 Nayem Security Lab</p>
+<p>© 2026 NAYEM SECURITY LAB</p>
 <p>Built for Learning and Protection</p>
 </footer>
 
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://pfyxzxnelruhgbkfrhgl.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_TzKOZmp-66bUfFjHmKofAQ_ztpzSMrX';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const email = document.getElementById('email');
+const password = document.getElementById('password');
+const message = document.getElementById('message');
+const panel = document.getElementById('adminPanel');
+const loginBtn = document.getElementById('loginBtn');
+
+async function checkAdmin(){
+  const {data:{user},error:userError} =
+    await supabase.auth.getUser();
+
+  if(userError || !user){
+    panel.classList.add('hidden');
+    return false;
+  }
+
+  const {data,error} = await supabase
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id',user.id)
+    .maybeSingle();
+
+  if(error || !data){
+    panel.classList.add('hidden');
+    return false;
+  }
+
+  panel.classList.remove('hidden');
+  return true;
+}
+
+loginBtn.addEventListener('click',async()=>{
+  message.textContent='Checking login...';
+  loginBtn.disabled=true;
+
+  try{
+    const {error} = await supabase.auth.signInWithPassword({
+      email:email.value.trim(),
+      password:password.value
+    });
+
+    if(error){
+      message.textContent=error.message;
+      return;
+    }
+
+    const isAdmin=await checkAdmin();
+
+    message.textContent=isAdmin
+      ? 'Admin login successful.'
+      : 'This account is not an administrator.';
+  }catch(error){
+    message.textContent='Connection error. Please try again.';
+  }finally{
+    loginBtn.disabled=false;
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click',async()=>{
+  await supabase.auth.signOut();
+  panel.classList.add('hidden');
+  message.textContent='Logged out.';
+});
+
+checkAdmin();
+</script>
 </body>
 </html>
