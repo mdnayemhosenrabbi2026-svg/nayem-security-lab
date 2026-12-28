@@ -389,11 +389,6 @@ async function deletePost(id) {
   await loadPublicPosts();
 }
 
-  alert('Post deleted.');
-  await loadAdminPosts();
-  await loadPublicPosts();
-}
-
 // Reset form
 function resetForm() {
   $('postId').value = '';
